@@ -1,0 +1,117 @@
+/* ---------------------------------------------------------------
+   Glance design tokens.
+
+   The system in one line: a monochrome dark ground, photography as the
+   only real colour, cream for the primary action, and purple held back
+   for AI and send moments so it still means something when it appears.
+
+   Every token below is in use. If a value stops being referenced, delete
+   it rather than leaving it as a suggestion.
+   --------------------------------------------------------------- */
+:root {
+  /* Ground + elevated surfaces */
+  --bg:            #0A0A0C;
+  --bg-deep:       #000000;
+  --surface:       #141416;
+  --surface-2:     #1A1A1E;
+  --hairline:      rgba(255, 255, 255, .07);
+
+  /* Type */
+  --text:          #F6F4F1;
+  --text-dim:      #9C9AA4;
+  --text-muted:    #6A6873;
+
+  /* Accent — rationed. Selection, focus, generating, send. Nothing else. */
+  --purple:        #7C3AED;
+  --purple-lift:   #9B6BFF;
+  --purple-wash:   rgba(124, 58, 237, .16);
+
+  /* The one secondary: warm off-white, for primary actions and type on photos */
+  --cream:         #F2EDE4;
+  --cream-dim:     rgba(242, 237, 228, .62);
+
+  /* Signals */
+  --bad:           #D6484D;
+
+  /* Controls that float ON a photograph — properly glassy: a light film over
+     a blurred backdrop, not a dark disc.
+     The backdrop is desaturated and only gently darkened before the film goes
+     on. That matters: a plain translucent white picked up whatever was behind
+     it (a red frame turned every button maroon), while darkening hard enough
+     to kill the cast made them read as solid black. saturate() removes the
+     hue, so brightness() only has to do the little that is left. */
+  /* One number for every tappable action on the detail hero — the round
+     icon buttons, the recipient avatar and the Buy CTA all read from it,
+     so they cannot drift out of step. */
+  --action-h:      48px;
+
+  --over-bg:       rgba(255, 255, 255, .13);
+  /* saturate() is pushed hard because these sit on faces and other strongly
+     coloured frames. At .55 the blurred skin tones still came through as a
+     brown cast, so the button read as tinted rather than as glass. */
+  --over-blur:     blur(24px) saturate(.16) brightness(.84);
+  --over-brd:      rgba(255, 255, 255, .3);
+
+  /* The dark counterpart, for marks that must stay legible on a BRIGHT
+     photograph — a light film disappears into a pale frame, so these keep a
+     dark chip and a cream glyph regardless of what is behind them. */
+  --onphoto-bg:    rgba(10, 10, 12, .72);
+  --onphoto-blur:  blur(10px) saturate(.6);
+  --onphoto-brd:   rgba(255, 255, 255, .14);
+
+  /* Scrim for text over imagery */
+  --scrim-bottom:  linear-gradient(180deg, transparent 0%, rgba(6,6,8,.55) 46%, rgba(6,6,8,.94) 100%);
+
+  /* Radii — two shapes, two jobs.
+     Pill is reserved for ACTIONS (the CTA, the icon buttons). Everything you
+     choose from or type into is a soft rectangle. That contrast is what stops
+     the UI reading as a bag of pills. */
+  --r-pill:        999px;   /* actions only */
+  --r-input:       14px;    /* fields, chips, tabs, options — choice surfaces */
+  --r-tile:        16px;    /* imagery */
+  --r-sm:          10px;
+  --r-sheet:       26px;
+
+  /* Spacing */
+  --gutter:        20px;   /* the screen margin — same on every side */
+  --safe-b:        env(safe-area-inset-bottom, 0px);
+  --safe-t:        env(safe-area-inset-top, 0px);
+
+  /* Shadows */
+  /* The avatar's reactions. #1B1B21 (the toast surface) nudged toward the
+     app's existing success green — same darkness, just a cast, so it reads
+     as a warm reply rather than as a new colour. */
+  --reax-bg:       #19211D;
+  --reax-brd:      rgba(74, 222, 128, .22);
+
+  --shadow-soft:   0 10px 26px rgba(0, 0, 0, .38);
+  --shadow-lift:   0 18px 48px rgba(0, 0, 0, .55);
+
+  /* Motion */
+  --ease-out:      cubic-bezier(.22, 1, .36, 1);
+  /* The fan's settle — a hair of overshoot so a card arriving at centre
+     lands rather than merely stops. */
+  --ease-fan:      cubic-bezier(.2, .9, .25, 1.06);
+  /* Reveals — no snap at either end, so a slow sweep stays even rather than
+     rushing the start and crawling the finish. */
+  --ease-soft:     cubic-bezier(.4, 0, .2, 1);
+  --dur-fast:      160ms;
+  --dur:           280ms;
+  --dur-slow:      460ms;
+
+  /* Type system */
+  --font-display:  'Syne', 'Manrope', -apple-system, sans-serif;
+  --font-ui:       'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:     'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Display scale — oversized, editorial */
+  --t-display-xl:  30px;
+  --t-display-lg:  27px;
+  --t-display-md:  20px;
+  --t-body:        15px;
+  --t-small:       13px;
+  --t-label:       10.5px;
+
+  /* Focus — one visible ring everywhere, keyboard only */
+  --focus-ring:    0 0 0 2px var(--bg), 0 0 0 4px var(--purple-lift);
+}

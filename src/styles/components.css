@@ -1,0 +1,410 @@
+/* =================================================================
+   Glance components — premium editorial reskin.
+   Structure and behaviour are unchanged; only the look moves.
+   ================================================================= */
+
+/* ---- Focus -------------------------------------------------------------
+   One ring, everywhere, keyboard only. Two-stop shadow so it stays visible
+   whether the control sits on the dark ground or on a photograph. */
+.btn:focus-visible, .chip:focus-visible, .gbtn:focus-visible,
+.tab:focus-visible, .attest:focus-visible, .swapopt:focus-visible,
+.fancard:focus-visible, .fancard__open:focus-visible,
+.fan__dot:focus-visible, .pcard:focus-visible {
+  outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-input);
+}
+.btn:focus-visible, .gbtn:focus-visible { border-radius: var(--r-pill); }
+.field__input:focus-visible { outline: none; }
+
+
+/* ---- Circular icon buttons ----------------------------------------
+   Default is a quiet dark disc, because on every screen except the detail
+   hero these sit on the solid ground — there is nothing behind them to see
+   through, so glass would just be a lighter grey circle.
+   Over photography they switch to real glass; see `.detail .gbtn` below. */
+.gbtn {
+  width: var(--action-h); height: var(--action-h);
+  display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: var(--cream);
+  transition: transform var(--dur-fast) var(--ease-out),
+              background var(--dur), border-color var(--dur), filter var(--dur-fast);
+  flex: none;
+}
+.gbtn:active { transform: scale(.9); background: rgba(255, 255, 255, .1); }
+@media (hover: hover) {
+  .gbtn:hover { border-color: rgba(255, 255, 255, .26); }
+}
+
+/* On the detail hero the button genuinely overlays a photograph, so here the
+   glass earns its keep — a light film over a blurred, desaturated backdrop. */
+.detail .gbtn {
+  background: var(--over-bg);
+  -webkit-backdrop-filter: var(--over-blur); backdrop-filter: var(--over-blur);
+  border-color: var(--over-brd);
+  box-shadow: var(--shadow-soft);
+}
+.detail .gbtn:active { background: rgba(255, 255, 255, .22); }
+.gbtn--sm { width: 40px; height: 40px; }
+.gbtn svg { width: 20px; height: 20px; }
+.gbtn--sm svg { width: 17px; height: 17px; }
+.gbtn.is-on { color: var(--purple-lift); border-color: rgba(155, 107, 255, .45); }
+.gbtn.is-on svg { fill: currentColor; }
+
+/* Accent (Send) and success (approved) — these are solid on purpose. They are
+   the one action on the hero that must never be mistaken for chrome, so they
+   keep their own colour instead of sampling the photograph. */
+.detail .gbtn--accent,
+.gbtn--accent {
+  background: var(--purple);
+  border-color: rgba(155, 107, 255, .6);
+  color: #F3ECFF;
+  box-shadow: 0 0 22px rgba(124, 58, 237, .45);
+}
+.detail .gbtn--ok,
+.gbtn--ok {
+  background: #1E7846;
+  border-color: rgba(74, 222, 128, .5);
+  color: #DCFCE7;
+  box-shadow: 0 0 22px rgba(43, 164, 95, .38);
+}
+
+/* ---- Buttons ------------------------------------------------------ */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 58px; padding: 0 26px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-ui);
+  font-size: 14px; font-weight: 600; letter-spacing: .01em; text-transform: none;
+  transition: transform var(--dur-fast) var(--ease-out),
+              filter var(--dur-fast), background var(--dur);
+}
+.btn:active { transform: scale(.975); filter: brightness(1.08); }
+.btn[disabled] { pointer-events: none; }
+
+/* Busy — a spinner appears beside the label, which itself never changes. It
+   is laid out at zero width when idle and animates to its real size, so the
+   button's own width never jumps and the row stays centred. */
+.btn__spin {
+  width: 0; height: 15px; flex: none;
+  margin-right: -10px;                   /* cancels the flex gap while hidden */
+  border-radius: 50%; opacity: 0;
+  border: 2px solid currentColor; border-top-color: transparent;
+  transition: width var(--dur) var(--ease-out), margin var(--dur) var(--ease-out),
+              opacity var(--dur);
+}
+.btn.is-busy { pointer-events: none; }
+.btn.is-busy .btn__spin {
+  width: 15px; margin-right: 0; opacity: .55;
+  animation: btnspin .7s linear infinite;
+}
+@keyframes btnspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.is-busy .btn__spin { animation-duration: 2s; } }
+
+/* Primary — high-contrast cream pill; purple is reserved for AI moments */
+.btn--primary {
+  background: linear-gradient(180deg, #FFFDF7, #E9E4D8);
+  color: #141416;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+.btn--primary[disabled] {
+  background: var(--surface-2); color: var(--text-muted); box-shadow: none;
+}
+
+/* Light — same treatment as primary (kept for existing call sites) */
+.btn--light {
+  background: linear-gradient(180deg, #FFFDF7, #E9E4D8); color: #141416;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+
+/* Secondary — outlined, flat. No fake depth. */
+.btn--secondary {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: var(--text);
+}
+
+/* ---- App bar ------------------------------------------------------ */
+.appbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(var(--safe-t) + var(--gutter)) var(--gutter) 12px;
+  flex: none;
+}
+.appbar__center { flex: 1; display: flex; justify-content: center; }
+.appbar--bordered { border-bottom: 1px solid var(--hairline); position: relative; z-index: 2; }
+
+/* Glance wordmark — a supplied PNG. Height sets the mark size; the source
+   is white-on-transparent, so it reads correctly on any dark surface. */
+
+/* ---- Typography ---------------------------------------------------- */
+/* Editorial display — oversized, sentence case, tight leading */
+.h-display {
+  font-family: var(--font-display);
+  font-size: var(--t-display-md);
+  font-weight: 700; line-height: 1.12;
+  letter-spacing: -.02em; text-transform: none;
+  color: var(--text);
+  margin: 0;                /* no UA heading margin — screens own their spacing */
+  padding: 0 var(--gutter);
+  text-align: center;
+  text-wrap: balance;
+}
+.h-display--lg   { font-size: var(--t-display-lg); }
+.h-display--left { text-align: left; padding: 0; }
+.h-display em { font-style: italic; color: var(--purple-lift); }
+
+/* Field labels — NAME, RELATIONSHIP, OCCASION, MOOD.
+   A step up from --t-label and one tone brighter than the other mono
+   captions: these name the thing you are about to fill in, so they have to
+   be readable, not just decorative. Off the token deliberately — moving
+   --t-label would drag the photo captions and shelf total with it. */
+.field__label {
+  font-family: var(--font-mono);
+  font-size: 11.5px; font-weight: 400;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--text-dim);       /* #9C9AA4 */
+}
+
+/* ---- Match badges -------------------------------------------------- */
+.badge {
+  display: inline-flex; align-items: center;
+  height: 22px; padding: 0 10px; border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 9.5px; font-weight: 500; letter-spacing: .12em; color: #fff;
+  white-space: nowrap; text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.badge { gap: 6px; background: rgba(14, 14, 18, .74); color: #E8E8E8; }
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex: none; }
+.badge--exact::before   { background: #3DDC97; }
+.badge--similar::before { background: #6EA8FF; }
+.badge--alt::before     { background: #E8C468; }
+
+/* ---- Chips (single-select) -----------------------------------------
+   Soft rectangles, not pills — they are a choice surface, not an action. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Height hugs the content: it is padding + line-box, not a fixed value. */
+.chip {
+  padding: 10px 14px; border-radius: var(--r-input);
+  background: rgba(255, 255, 255, .028);
+  border: 1px solid rgba(255, 255, 255, .1);
+  font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--text-dim);
+  transition: transform var(--dur-fast) var(--ease-out),
+              border-color var(--dur), background var(--dur), color var(--dur);
+}
+.chip:active { transform: scale(.96); }
+@media (hover: hover) {
+  .chip:hover { border-color: rgba(255, 255, 255, .22); color: var(--text); }
+}
+/* Selection is the one place purple earns its keep on this screen. */
+.chip.is-picked {
+  border-color: var(--purple-lift); color: #fff;
+  background: var(--purple-wash);
+}
+
+/* The slow pulse behind anything that is "working" — the generating star
+   and the re-render glow on the detail hero. */
+@keyframes genbreathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* ---- Bottom sheet + modal ------------------------------------------ */
+.scrim {
+  position: absolute; inset: 0; z-index: 40;
+  background: rgba(0, 0, 0, .62);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: fade-in var(--dur) ease both;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.scrim.is-closing { animation: fade-out var(--dur) ease both; }
+/* Solid, not frosted. Blur is spent only where a control floats over a
+   photograph; a sheet covers the screen, so it just reads as haze. */
+.sheet {
+  background: linear-gradient(180deg, #17171C, #0C0C0F 34%);
+  border-top: 1px solid var(--hairline);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: 0 -24px 64px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .07);
+  padding: 10px var(--gutter) calc(var(--gutter) + var(--safe-b));
+  max-height: 88%;
+  overflow-y: auto; scrollbar-width: none;
+  animation: sheet-up var(--dur-slow) var(--ease-out) both;
+}
+.sheet::-webkit-scrollbar { display: none; }
+.scrim.is-closing .sheet { animation: sheet-down var(--dur) var(--ease-out) both; }
+.sheet--solid {
+  background: linear-gradient(180deg, #131317, #0A0A0C 30%);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-top-color: var(--hairline);
+  padding-bottom: calc(var(--gutter) + 16px + var(--safe-b));
+}
+.sheet__grip { width: 40px; height: 4px; border-radius: 3px;
+  background: rgba(255, 255, 255, .22); margin: 4px auto 20px; }
+@keyframes sheet-up   { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+
+/* ---- Form field -----------------------------------------------------
+   An underline field, not a capsule: the value is the loudest thing in it. */
+.field { display: grid; gap: 4px; }
+.field__input {
+  width: 100%; height: 58px; padding: 0 2px;
+  border: 0; border-bottom: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 0; background: none;
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--text);
+  transition: border-color var(--dur);
+}
+.field__input::placeholder {
+  font-family: var(--font-ui);
+  font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--text-muted);
+}
+/* The rule wipes in from the left on focus instead of just recolouring —
+   it points at where you are about to type. */
+.field { position: relative; }
+.field::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--purple-lift);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform var(--dur) var(--ease-out);
+}
+.field:focus-within::after { transform: scaleX(1); }
+.field__input:focus { outline: none; }
+/* Error state — the rule turns red and the message sits directly under it.
+   Nothing in this prototype's flow can fail validation yet, so no screen
+   renders .is-err today; the styling exists so one can without inventing a
+   second visual language. */
+.field.is-err .field__input { border-bottom-color: var(--bad); }
+
+/* ---- Shared-element flight ------------------------------------------
+   The photograph in transit between two screens. Laid out at the
+   destination rect and transformed back onto the source (see ui/morph.js),
+   so transform-origin MUST be the top-left corner for that mapping to hold. */
+.morph {
+  position: absolute; z-index: 70;
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .66);
+}
+.morph > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* The cloned source card, dissolving. Its own children keep their styling —
+   only the wrapper's positioning is overridden inline. */
+.morph__face { pointer-events: none; }
+/* Must match .detail__hero::before exactly, or the wash shifts at handover. */
+.morph__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,10,12,.62) 0%, transparent 26%,
+                                       transparent 44%, rgba(10,10,12,.86) 82%,
+                                       rgba(10,10,12,.98) 94%, var(--bg) 100%);
+}
+
+/* The destination's furniture arrives WITH the flight, not after it. The
+   controls sitting on the photograph only fade — sliding them would fight
+   the image still growing underneath. The shelf below the fold, which the
+   flight never covers, gets the usual small rise. */
+/* Ends at 500ms — deliberately just PAST the 460ms flight. These controls use
+   backdrop-filter, and mid-flight the photograph is in the overlay layer above
+   the screen, so they sample the dark page instead of the photo. The instant
+   the fly is torn down the backdrop becomes the photo and the filter output
+   jumps. Still being half transparent at that moment hides the swap.
+
+   linear, not --ease-out: that curve is cubic-bezier(.22,1,.36,1), which is so
+   front-loaded that 87% through the time is already 99.9% through the opacity
+   — the fade was effectively over before the handover it needs to cover. */
+.morph-in .detail__top,
+.morph-in .detail__rail,
+.morph-in .detail__buy {
+  animation: fade-in 380ms 240ms linear both;
+}
+.morph-in .detail__comment,
+.morph-in .shelf__head,
+.morph-in .shelf {
+  animation: rise-in 400ms 120ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-in .detail__top, .morph-in .detail__rail,
+  .morph-in .detail__buy, .morph-in .detail__comment,
+  .morph-in .shelf__head, .morph-in .shelf { animation: none; }
+}
+
+/* ---- Reaction toast (landing) ------------------------------------------
+   A message FROM the recipient, so unlike .toast it is interactive, waits
+   15s rather than 1.8s, and carries their face. Everything else — fill,
+   hairline, shadow, radius, type size — is the toast's, so the two read as
+   the same family. Top-anchored, unlike .toast: this one arrives unprompted
+   and is the app speaking to you, which is where a banner belongs — and it is
+   what the -12px entrance drops from. It does sit over the feed header while
+   it is up, so it stays swipe-dismissable and expires on its own. */
+.reax {
+  position: absolute; z-index: 60;
+  top: calc(var(--safe-t) + 12px); left: var(--gutter); right: var(--gutter);
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px 10px 10px;
+  /* Fully rounded: it wraps a circular avatar and is itself tappable, so the
+     pill reads as an action here rather than as a choice surface. */
+  border-radius: var(--r-pill);
+  background: var(--reax-bg);
+  border: 1px solid var(--reax-brd);
+  box-shadow: var(--shadow-lift);
+  color: var(--text);
+  cursor: pointer; text-align: left;
+  touch-action: pan-y;            /* horizontal drags are ours, not the page's */
+  -webkit-tap-highlight-color: transparent;
+  animation: reax-drop 420ms var(--ease-out) both;
+  /* Only set while settling back from an incomplete swipe — during the drag
+     itself the transform must track the finger with no transition at all. */
+  transition: transform 300ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.reax.is-held { transition: none; }
+.reax.is-out  { transition: transform 260ms var(--ease-soft), opacity 200ms linear; }
+.reax:focus-visible { outline: none; box-shadow: var(--shadow-lift), var(--focus-ring); }
+
+/* Same avatar treatment as the buy row's, one step smaller. */
+.reax__avi {
+  position: relative; flex: none; width: 40px; height: 40px;
+  border-radius: 50%; overflow: hidden; background: var(--surface);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .26);
+}
+.reax__avi img {
+  position: absolute; top: -3.1%; left: -84.4%;
+  width: 325%; height: 217%; display: block; max-width: none;
+}
+.reax__msg { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.reax__text {
+  font-size: 13.5px; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.reax__emoji { flex: none; font-size: 14px; line-height: 1; }
+
+@keyframes reax-drop {
+  from { opacity: 0; transform: translateY(-12px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reax { animation: fade-in var(--dur) linear both; }
+}
+
+/* ---- Toast ----------------------------------------------------------- */
+.toast {
+  position: absolute; left: 0; right: 0; bottom: calc(34px + var(--safe-b)); z-index: 60;
+  display: flex; justify-content: center; padding: 0 20px;
+  pointer-events: none;
+  animation: rise-in var(--dur) var(--ease-out) both;
+}
+.toast span {
+  padding: 13px 20px; border-radius: var(--r-input);
+  background: #1B1B21;
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: var(--shadow-lift);
+  font-size: 13.5px; text-align: center; line-height: 1.4;
+}
+.toast.is-out { animation: fade-out var(--dur) ease both; }
+
+/* Confirmations that belong to the reaction flow sit where the reaction does,
+   so the send and the reply arrive from the same place. Drops in rather than
+   rising, matching .reax. */
+.toast--top {
+  top: calc(var(--safe-t) + 12px); bottom: auto;
+  animation: reax-drop var(--dur) var(--ease-out) both;
+}
+.toast--top span { border-radius: var(--r-pill); padding: 13px 22px; }
+

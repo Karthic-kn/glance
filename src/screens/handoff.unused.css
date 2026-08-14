@@ -1,0 +1,47 @@
+/* PARKED — not loaded by index.html, so it costs nothing in the bundle.
+
+   Screen 7 (Handoff) became unreachable when Send was redesigned into the
+   timed avatar reaction: nothing calls go('handoff') any more. The module
+   still exists at src/screens/handoff.js and is no longer imported by main.js.
+
+   To restore the screen: re-add the import + register() in src/main.js, paste
+   this block back into src/styles/screens.css, and give something a way to
+   navigate to it. `unwindTo()` in router.js exists solely for this screen. */
+
+/* ---- Screen 7 · Handoff ----------------------------------------------- */
+/* Send is a purple moment, but a full purple field is the generic AI look —
+   so the colour stays a faint lift behind the crop, not a wash over the page. */
+.handoff {
+  background:
+    radial-gradient(70% 34% at 50% 44%, rgba(124, 58, 237, .16), transparent 70%), #000;
+}
+.handoff__body {
+  flex: 1; display: grid; justify-items: center; align-content: center; gap: 16px;
+  padding: 0 var(--gutter);
+}
+.handoff__avatar {
+  width: 172px; aspect-ratio: 3 / 4; margin-bottom: 18px;
+  border-radius: var(--r-tile); overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(155, 107, 255, .34), 0 0 64px -12px rgba(124, 58, 237, .75);
+  animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+.handoff__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.handoff__sub {
+  margin: 0; max-width: 300px; text-align: center;
+  font-size: var(--t-body); line-height: 1.55; color: var(--text-dim);
+}
+.handoff__dots { display: flex; gap: 8px; margin-top: 16px; }
+.handoff__dots span {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--purple);
+  animation: dotpulse 1.2s ease-in-out infinite;
+}
+.handoff__dots span:nth-child(2) { animation-delay: .18s; }
+.handoff__dots span:nth-child(3) { animation-delay: .36s; }
+@keyframes dotpulse { 0%, 100% { opacity: .28; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+.handoff__note {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-label); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: reduce) { .handoff__dots span { animation: none; opacity: .7; } }

@@ -1,0 +1,173 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-deep);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button, input, select { font-family: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+a { color: #4a9dff; }
+
+/* ---- Device frame -------------------------------------------------
+   On a phone this is edge-to-edge. On desktop the experience is
+   presented inside a phone-width container — the interface itself is
+   never re-laid-out for desktop.
+   ------------------------------------------------------------------ */
+.device {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+/* Used by index.html, not by any screen module — do not "clean up" as unused
+   without grepping the HTML shell as well as src/. */
+.device__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  background: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+@media (min-width: 620px) {
+  .device { padding: 20px; }
+  .device__screen {
+    width: 390px;
+    height: min(844px, calc(100dvh - 40px));
+    border-radius: 44px;
+    box-shadow: 0 0 0 10px #111318, 0 0 0 11px #2a2d36, 0 40px 90px rgba(0,0,0,.8);
+  }
+}
+
+/* ---- Screen stack + transitions ----------------------------------- */
+.stack { position: absolute; inset: 0; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.screen__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.screen__scroll::-webkit-scrollbar { display: none; }
+
+/* The outgoing screen also drops back slightly, so a push reads as one
+   surface sliding over another rather than two flat panels swapping. */
+@keyframes push-in   { from { transform: translateX(100%); }
+                       to   { transform: translateX(0); } }
+@keyframes push-out  { from { transform: translateX(0) scale(1); opacity: 1; }
+                       to   { transform: translateX(-20%) scale(.94); opacity: .45; } }
+@keyframes pop-in    { from { transform: translateX(-20%) scale(.94); opacity: .45; }
+                       to   { transform: translateX(0) scale(1); opacity: 1; } }
+@keyframes pop-out   { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes fade-in   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out  { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rise-in   { from { opacity: 0; transform: translateY(14px) scale(.99); } to { opacity: 1; transform: none; } }
+
+.anim-push-in  { animation: push-in  var(--dur-slow) var(--ease-out) both; }
+.anim-push-out { animation: push-out var(--dur-slow) var(--ease-out) both; }
+.anim-pop-in   { animation: pop-in   var(--dur-slow) var(--ease-out) both; }
+.anim-pop-out  { animation: pop-out  var(--dur-slow) var(--ease-out) both; }
+.anim-fade-in  { animation: fade-in  var(--dur) ease both; }
+.anim-fade-out { animation: fade-out var(--dur) ease both; }
+
+/* Cross-fade — both screens hold position and trade opacity. Used between
+   the numbered steps, where nothing should imply travel. */
+.anim-cross-in  { animation: fade-in  380ms var(--ease-out) both; }
+.anim-cross-out { animation: fade-out 300ms var(--ease-out) both; }
+
+/* ---- Reveals -------------------------------------------------------
+   Neither a fade nor a move: the incoming screen is fully opaque and
+   stationary from the first frame, and is simply UNCOVERED. Nothing slides
+   and nothing dissolves — the screen was always there, you just could not
+   see it yet. The screen underneath holds still (see TRANSITIONS in
+   router.js), so the soft edge is the only thing in motion.
+
+   The mask is 2.6x the screen's height with one long gradient ramp, and it
+   is the MASK that slides, not the screen. That gives a wide, feathered edge
+   instead of the hard line a clip-path leaves — which is what makes this
+   read as gentle rather than as a wipe.
+
+   A soft edge reads slower than a hard one at the same duration, because the
+   boundary itself takes time to cross. So these sit shorter than they look:
+   fast enough not to hold the flow up, still softer than a clip wipe. */
+/* Dissolve — staged, not a cross-fade. What leaves is the CONTENT of the
+   old screen, not the screen itself: its children dissolve away and leave
+   the bare ground behind. Only once that has emptied does the next screen's
+   content resolve in, which is why the incoming animation holds at zero for
+   its first stretch instead of overlapping the whole way.
+
+   Fading the children rather than the screen box is what keeps the two
+   halves separable — a screen-level cross-fade would have both sets of
+   content on top of each other the entire time. */
+/* `.screen` is in the selector to raise specificity above the single-class
+   rules children carry in screens.css. Without it the splash hero kept its
+   own drift animation and never dissolved, since that rule loads later at
+   equal weight — the photograph stayed while everything on it vanished. */
+.screen.anim-dissolve-out > * { animation: fade-out 300ms var(--ease-soft) both; }
+
+@keyframes dissolve-in {
+  0%, 38% { opacity: 0; }
+  100%    { opacity: 1; }
+}
+.anim-dissolve-in { animation: dissolve-in 640ms var(--ease-soft) both; }
+
+/* Centre split. Opens outward from the middle line — the screen parts to
+   show what was already behind it. */
+@keyframes split-in {
+  from { clip-path: inset(50% 0 50% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+.anim-split-in { animation: split-in 620ms var(--ease-soft) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-dissolve-in, .screen.anim-dissolve-out > *, .anim-split-in,
+  .anim-cross-in, .anim-cross-out {
+    animation-duration: 1ms;
+  }
+}
+
+/* ---- Content entrance ---------------------------------------------
+   Put `.enter` on a screen's body and its top-level blocks settle in one
+   after another. The first delay is short enough that the content is moving
+   while the screen is still sliding, so arrival reads as a single gesture
+   rather than "screen lands, then things pop in".
+   Depth is capped at six — past that a stagger stops reading as rhythm and
+   starts reading as lag. Anything further in simply arrives with the last. */
+@keyframes enter-up { from { opacity: 0; transform: translateY(16px); }
+                      to   { opacity: 1; transform: none; } }
+.enter > * { animation: enter-up 480ms var(--ease-out) both; }
+.enter > *:nth-child(1) { animation-delay:  70ms; }
+.enter > *:nth-child(2) { animation-delay: 130ms; }
+.enter > *:nth-child(3) { animation-delay: 190ms; }
+.enter > *:nth-child(4) { animation-delay: 250ms; }
+.enter > *:nth-child(5) { animation-delay: 310ms; }
+.enter > *:nth-child(n+6) { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter > * { animation: none; }
+  .anim-push-in, .anim-push-out, .anim-pop-in, .anim-pop-out { animation-duration: 1ms; }
+}
+
+/* Utility */
+.center { text-align: center; }
+.hidden { display: none !important; }
